@@ -609,7 +609,7 @@ body[data-mode="song"] .sheet { max-height: clamp(150px, calc(100vh - 430px), 36
   </div>
 </section>
 
-<footer>MIDI入力は Chrome / Edge で使えます（Safari は非対応）。MIDIギターがなくても、指板の図をクリックすれば試せます。<br><a href="https://habatakijuku.com/">羽ばたき塾</a>・<a href="https://piano-trainer.habatakijuku.com/">読譜トレーナー</a>・<a href="https://drum-trainer.habatakijuku.com/">ドラムトレーナー</a>・<a href="https://bass-trainer.habatakijuku.com/">ベーストレーナー</a>・<a href="https://vocal-trainer.habatakijuku.com/">ヴォーカルトレーナー</a></footer>
+<footer>MIDI入力は Chrome / Edge で使えます（Safari は非対応）。MIDIギターがなくても、指板の図をクリックすれば試せます。<br>ギターの音は <a href="https://github.com/sfzinstruments/karoryfer.shinyguitar">Karoryfer Samples「Shinyguitar」</a>（CC0）の録音です。<br><a href="https://habatakijuku.com/">羽ばたき塾</a>・<a href="https://piano-trainer.habatakijuku.com/">読譜トレーナー</a>・<a href="https://drum-trainer.habatakijuku.com/">ドラムトレーナー</a>・<a href="https://bass-trainer.habatakijuku.com/">ベーストレーナー</a>・<a href="https://vocal-trainer.habatakijuku.com/">ヴォーカルトレーナー</a></footer>
 
 <!-- 設定 -->
 <dialog id="settingsDlg" class="sheet-dlg" aria-labelledby="settingsTitle">
@@ -930,7 +930,7 @@ const pickWeighted = (mode, items, avoid) => {
   return list[list.length - 1];
 };
 
-// ---- 音（カープラス・ストロング法で弦をはじいた音）----
+// ---- 音（録音のギターが読み込めないときの、カープラス・ストロング法で弦をはじいた合成音）----
 let actx = null;
 let master = null;
 const ensureAudio = () => {
@@ -939,6 +939,7 @@ const ensureAudio = () => {
     master = actx.createGain();
     master.gain.value = S().vol;
     master.connect(actx.destination);
+    decodeGuitar();
   }
   if (actx.state === 'suspended') actx.resume().catch((e) => console.warn('音を出せません', e));
   return actx;
@@ -976,27 +977,75 @@ const pluckBuffer = (midi) => {
   pluckCache.set(midi, buf);
   return buf;
 };
+// ---- ギターの音：Karoryfer Samples「Shinyguitar」（CC0）のアコースティックギターをマイクで録った音 ----
+// 短3度ごとに 弱・中・強 の3段を録音から切り出してある（sounds/guitar/<MIDI番号>-<s|m|h>.mp3）。
+// あいだの音は、いちばん近い録音の高さを少し変えて鳴らす（1.5半音まで）。読み込めないあいだは上の合成音で鳴らす。
+const GUITAR_SAMPLE_NOTES = [37, 40, 42, 45, 48, 51, 54, 57, 60, 63, 66, 69, 72, 75, 78, 81, 84];
+const GUITAR_LAYERS = ['s', 'm', 'h'];
+const GUITAR_SAMPLE_GAIN = 1.0; // 「中」の段が、前の合成音とほぼ同じ大きさになる
+const guitarFiles = GUITAR_SAMPLE_NOTES.flatMap((midi) => GUITAR_LAYERS.map((layer) => ({ midi, layer, url: `sounds/guitar/${midi}-${layer}.mp3` })));
+// ファイルの取得はページを開いたときに始めておき、AudioContext ができたら音に変える
+const guitarBytes = guitarFiles.map((f) => fetch(f.url).then((res) => {
+  if (!res.ok) throw new Error(`${f.url}: HTTP ${res.status}`);
+  return res.arrayBuffer();
+}));
+guitarBytes.forEach((p) => p.catch(() => { /* 鳴らすときに合成音へ切り替える。警告は decode 側で1回だけ出す */ }));
+const guitarSamples = {}; // `${midi}-${layer}` → AudioBuffer
+let guitarDecoding = null;
+const decodeGuitar = () => {
+  if (guitarDecoding) return guitarDecoding;
+  guitarDecoding = Promise.allSettled(guitarFiles.map(async (f, k) => {
+    guitarSamples[`${f.midi}-${f.layer}`] = await actx.decodeAudioData(await guitarBytes[k]);
+  })).then((rs) => {
+    const failed = rs.filter((r) => r.status === 'rejected');
+    if (failed.length) console.warn(`ギターの録音を ${failed.length} 個読み込めませんでした。その音は合成音で鳴らします`, failed.map((r) => r.reason));
+  });
+  return guitarDecoding;
+};
+// 強さ（0〜1）→ 録音の段
+const guitarLayerOf = (gain) => (gain < 0.4 ? 's' : gain < 0.85 ? 'm' : 'h');
+const guitarSampleFor = (midi, gain) => {
+  let best = GUITAR_SAMPLE_NOTES[0];
+  GUITAR_SAMPLE_NOTES.forEach((m) => { if (Math.abs(m - midi) < Math.abs(best - midi)) best = m; });
+  if (Math.abs(best - midi) > 2) return null; // 録音の範囲の外は合成音
+  const buf = guitarSamples[`${best}-${guitarLayerOf(gain)}`] || guitarSamples[`${best}-m`];
+  return buf ? { buf, rate: Math.pow(2, (midi - best) / 12) } : null;
+};
 // dest: つなぐ先（お手本は止められるように、お手本だけの GainNode を通す）
-const pluck = (midi, when = 0, gain = 1, dest = master) => {
+const pluck = (midi, when = 0, gain = 0.8, dest = master) => {
   ensureAudio();
+  decodeGuitar();
   const src = actx.createBufferSource();
-  src.buffer = pluckBuffer(midi);
   const g = actx.createGain();
-  g.gain.value = gain;
+  const smp = guitarSampleFor(midi, gain);
+  if (smp) {
+    src.buffer = smp.buf;
+    src.playbackRate.value = smp.rate;
+    g.gain.value = GUITAR_SAMPLE_GAIN * (0.5 + 0.5 * Math.min(1, gain));
+  } else {
+    src.buffer = pluckBuffer(midi);
+    g.gain.value = gain;
+  }
   src.connect(g).connect(dest);
   src.start(Math.max(actx.currentTime, when));
 };
+// メトロノーム：耳に刺さらないよう、四角い波ではなく短い「コッ」という丸い音にする
 const click = (when, accent) => {
   ensureAudio();
   const o = actx.createOscillator();
+  const f = actx.createBiquadFilter();
   const g = actx.createGain();
-  o.type = 'square';
-  o.frequency.value = accent ? 1600 : 1100;
-  g.gain.setValueAtTime(accent ? 0.25 : 0.15, when);
-  g.gain.exponentialRampToValueAtTime(0.0001, when + 0.04);
-  o.connect(g).connect(master);
+  o.type = 'triangle';
+  o.frequency.setValueAtTime(accent ? 1250 : 900, when);
+  o.frequency.exponentialRampToValueAtTime(accent ? 900 : 650, when + 0.03);
+  f.type = 'lowpass';
+  f.frequency.value = 2500;
+  g.gain.setValueAtTime(0.0001, when);
+  g.gain.exponentialRampToValueAtTime(accent ? 0.5 : 0.32, when + 0.002);
+  g.gain.exponentialRampToValueAtTime(0.0001, when + 0.06);
+  o.connect(f).connect(g).connect(master);
   o.start(when);
-  o.stop(when + 0.05);
+  o.stop(when + 0.07);
 };
 const fanfare = () => {
   ensureAudio();
