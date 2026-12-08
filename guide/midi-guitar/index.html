@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ギターをMIDIでパソコンにつなぐ方法：必要な機材と設定｜ギタートレーナー</title>
+<meta name="description" content="普通のギターは、USBオーディオインターフェースにつないでもMIDIの信号は出ません。MIDIギターかギター用MIDIコンバーターが必要です。つなぎ方と、弦ごとのチャンネル設定を説明します。">
+<link rel="canonical" href="https://guitar-trainer.habatakijuku.com/guide/midi-guitar/">
+<meta property="og:title" content="ギターをMIDIでパソコンにつなぐ方法：必要な機材と設定">
+<meta property="og:description" content="普通のギターは、USBオーディオインターフェースにつないでもMIDIの信号は出ません。MIDIギターかギター用MIDIコンバーターが必要です。つなぎ方と、弦ごとのチャンネル設定を説明します。">
+<meta property="og:url" content="https://guitar-trainer.habatakijuku.com/guide/midi-guitar/">
+<meta property="og:type" content="article">
+<link rel="stylesheet" href="/guide/guide.css?v=1">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"Article","headline":"ギターをMIDIでパソコンにつなぐ方法：必要な機材と設定","description":"普通のギターは、USBオーディオインターフェースにつないでもMIDIの信号は出ません。MIDIギターかギター用MIDIコンバーターが必要です。つなぎ方と、弦ごとのチャンネル設定を説明します。","inLanguage":"ja","datePublished":"2026-12-08","dateModified":"2026-12-08","author":{"@type":"Organization","name":"羽ばたき塾","url":"https://habatakijuku.com/"},"publisher":{"@type":"Organization","name":"羽ばたき塾","url":"https://habatakijuku.com/"},"mainEntityOfPage":"https://guitar-trainer.habatakijuku.com/guide/midi-guitar/"},{"@type":"FAQPage","mainEntity":[{"@type":"Question","name":"オーディオインターフェースは使えますか？","acceptedAnswer":{"@type":"Answer","text":"ギターの音を録音する機材なので、それだけではMIDIになりません。ギタートレーナーの判定には使えません。"}},{"@type":"Question","name":"MIDIギターがないと練習できませんか？","acceptedAnswer":{"@type":"Answer","text":"できます。画面の指板をクリックかタップして答えられます。"}},{"@type":"Question","name":"弾いてから反応するまで遅れるのはなぜですか？","acceptedAnswer":{"@type":"Answer","text":"コンバーター式は、弦の振動から音の高さを測る時間が必要で、低い弦ほど遅れやすくなります。"}}]}]}</script>
+</head>
+<body>
+<header><a href="/">ギタートレーナー</a></header>
+<main>
+<nav class="crumb" aria-label="現在地"><a href="/">ホーム</a> › <a href="/guide/">練習ガイド</a> › ギターをMIDIでつなぐ方法</nav>
+<h1>ギターをMIDIでパソコンにつなぐ方法：必要な機材と設定</h1>
+<p class="date"><time datetime="2026-12-08">2026年12月8日</time>・羽ばたき塾</p>
+<p class="answer">ギターをMIDIで使うには、<b>MIDIギターか、ギター用のMIDIコンバーター</b>が必要です。普通のギターをオーディオインターフェースにつないだだけでは音が届くだけで、どの弦のどのフレットかというMIDIの情報は届きません。</p>
+<h2>方法は2つ</h2>
+<div class="tw"><table><tr><th>方法</th><th>しくみ</th><th>向いている人</th></tr>
+<tr><td>MIDIギター（ギター型コントローラー）</td><td>本体が、押さえた場所や弾いた弦をMIDIで送る</td><td>練習や打ちこみ用に1台用意する人</td></tr>
+<tr><td>専用ピックアップ＋コンバーター</td><td>弦ごとに音を拾うピックアップを付け、MIDIに変える</td><td>自分のギターを使いたい人</td></tr></table></div>
+<p>弦をまとめて1つの音として読み取るソフトもありますが、どの弦で弾いたかは分かりません。指板の練習には、弦ごとに信号を分けられる機材が向いています。</p>
+<h2>つなぎ方</h2>
+<ol><li>機材をUSBでパソコンにつなぎ、電源を入れる。</li>
+<li>機材の設定で、弦ごとに別のMIDIチャンネルで送る「モノ・モード」を選ぶ。</li>
+<li>チューニングを合わせる。コンバーター式では、ずれていると別の音として読み取られます。</li>
+<li>ChromeかEdgeで<a href="/">ギタートレーナー</a>を開き、MIDIの使用を「許可」する。</li>
+<li>設定の「弦の判定（MIDIチャンネル）」の確認欄を見ながら、弾いた弦とフレットが合っているか確かめる。</li></ol>
+<h2>使える環境（ギタートレーナーの場合）</h2>
+<div class="tw"><table><tr><th>環境</th><th>MIDI入力</th><th>ほかの答え方</th></tr>
+<tr><td>パソコンのChrome・Edge</td><td>使える</td><td>指板の図をクリック</td></tr>
+<tr><td>Safari</td><td>使えない</td><td>指板の図をクリック</td></tr>
+<tr><td>iPhone・iPad</td><td>使えない</td><td>指板の図をタップ</td></tr></table></div>
+<h2>うまく反応しないとき</h2>
+<ul><li><b>まったく反応しない</b>：ブラウザのサイトの設定で「MIDIデバイス」を「許可」にし、再読み込みする。ほかの音楽ソフトは閉じる。</li>
+<li><b>弦が違って出る</b>：チャンネルの並びが機材によって違います。設定で並びを変える。</li>
+<li><b>余分な音が出る</b>：弾かない弦を軽く押さえて止める。コンバーターの感度を下げる。</li></ul>
+<h2>よくある質問</h2>
+<dl>
+<dt>オーディオインターフェースは使えますか？</dt><dd>ギターの音を録音する機材なので、それだけではMIDIになりません。ギタートレーナーの判定には使えません。</dd>
+<dt>MIDIギターがないと練習できませんか？</dt><dd>できます。画面の指板をクリックかタップして答えられます。</dd>
+<dt>弾いてから反応するまで遅れるのはなぜですか？</dt><dd>コンバーター式は、弦の振動から音の高さを測る時間が必要で、低い弦ほど遅れやすくなります。</dd>
+</dl>
+<div class="cta"><p>機材がなくても、画面の指板ですぐに試せます。</p><a class="btn" href="/">無料で練習する</a><small>登録なしで始められます</small></div>
+<h2>ほかのガイド</h2>
+<ul><li><a href="/guide/tab-yomikata/">TAB譜の読み方</a></li>
+<li><a href="/guide/shiban-oboekata/">指板の音の覚え方</a></li>
+<li><a href="/guide/gosenfu/">ギターで五線譜を読む方法</a></li></ul>
+</main>
+<footer><a href="/">ギタートレーナー</a>・<a href="/guide/">練習ガイド</a>・<a href="https://habatakijuku.com/">羽ばたき塾</a>・<a href="https://habatakijuku.com/legal/tokushoho.html">特定商取引法に基づく表記</a>・<a href="https://habatakijuku.com/legal/privacy.html">プライバシーポリシー</a></footer>
+</body>
+</html>
